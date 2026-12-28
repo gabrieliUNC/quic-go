@@ -759,7 +759,7 @@ func (b *bbr3Sender) adaptLowerBounds(_ *b3RS) {
 	if b.isProbingBandwidth() {
 		return
 	}
-	if b.lossInRound {
+	if b.lossInRound && b.cwndLimited {
 		b.initLowerBounds(true)
 		b.bwLo, b.inflightLo = b.lossLowerBounds()
 	}
@@ -1014,7 +1014,7 @@ func (b *bbr3Sender) checkFullBwReached(rs *b3RS) {
 		b.fullBw = b.sampleBw
 		return
 	}
-	if !b.roundStart {
+	if !b.roundStart || !b.cwndLimited {
 		return
 	}
 	b.fullBwCnt++
