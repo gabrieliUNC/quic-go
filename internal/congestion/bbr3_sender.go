@@ -253,11 +253,12 @@ var _ PacketEventSendAlgorithm = &bbr3Sender{}
 func NewBBR3Sender(
 	rttStats *utils.RTTStats,
 	initialMaxDatagramSize protocol.ByteCount,
+	initialCwnd protocol.ByteCount,
 ) *bbr3Sender {
 	return newBBR3Sender(
 		rttStats,
 		initialMaxDatagramSize,
-		initialCongestionWindow*initialMaxDatagramSize,
+		initialCwnd,
 		0,
 	)
 }

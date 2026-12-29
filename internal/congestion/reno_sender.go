@@ -86,13 +86,14 @@ var _ SendAlgorithm = &renoSender{}
 func NewRenoSender(
 	rttStats *utils.RTTStats,
 	initialMaxDatagramSize protocol.ByteCount,
+	initialCwnd protocol.ByteCount,
 	prague bool,
 	qlogger qlogwriter.Recorder,
 ) *renoSender {
 	return newRenoSender(
 		rttStats,
 		initialMaxDatagramSize,
-		initialCongestionWindow*initialMaxDatagramSize,
+		initialCwnd,
 		prague,
 		qlogger,
 	)

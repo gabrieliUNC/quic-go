@@ -324,6 +324,7 @@ var newConnection = func(
 		clientAddressValidated,
 		s.conn.capabilities().ECN,
 		s.config.CongestionControl,
+		protocol.ByteCount(s.config.InitialCongestionWindow)*s.config.initialPacketSize(),
 		s.receivedPacketHandler.IgnorePacketsBelow,
 		s.perspective,
 		s.qlogger,
@@ -464,6 +465,7 @@ var newClientConnection = func(
 		false, // has no effect
 		s.conn.capabilities().ECN,
 		s.config.CongestionControl,
+		protocol.ByteCount(s.config.InitialCongestionWindow)*s.config.initialPacketSize(),
 		s.receivedPacketHandler.IgnorePacketsBelow,
 		s.perspective,
 		s.qlogger,

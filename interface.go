@@ -212,6 +212,10 @@ type Config struct {
 	// The default is NewReno.
 	CongestionControl CongestionControlAlgorithm
 
+	// InitialCongestionWindow is the initial congestion window in packets.
+	// If set to 0, it defaults to 10.
+	InitialCongestionWindow int
+	// Tracer func(ctx context.Context, isClient bool, connID ConnectionID) qlogwriter.Trace
 	Tracer func(ctx context.Context, isClient bool, connID ConnectionID) qlogwriter.Trace
 }
 

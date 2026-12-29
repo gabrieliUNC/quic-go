@@ -151,6 +151,7 @@ func NewSentPacketHandler(
 	clientAddressValidated bool,
 	enableECN bool,
 	cc congestion.Algorithm,
+	initialCwnd protocol.ByteCount,
 	ignorePacketsBelow func(protocol.PacketNumber),
 	pers protocol.Perspective,
 	qlogger qlogwriter.Recorder,
@@ -183,7 +184,7 @@ func NewSentPacketHandler(
 		qlogger:            qlogger,
 		logger:             logger,
 	}
-	h.initCongestion(initialMaxDatagramSize, enableECN)
+	h.initCongestion(initialMaxDatagramSize, initialCwnd, enableECN)
 	if enableECN {
 		h.enableECN = true
 		// Prague sets ECT(1) on all packets (draft-briscoe-iccrg-prague-congestion-control-04, Section 2.2).
@@ -198,14 +199,14 @@ func NewSentPacketHandler(
 	return h
 }
 
-func (h *sentPacketHandler) initCongestion(initialMaxDatagramSize protocol.ByteCount, enableECN bool) {
+func (h *sentPacketHandler) initCongestion(initialMaxDatagramSize, initialCwnd protocol.ByteCount, enableECN bool) {
 	if h.cc == congestion.AlgorithmBBR3 {
-		bbr := congestion.NewBBR3Sender(h.rttStats, initialMaxDatagramSize)
+		bbr := congestion.NewBBR3Sender(h.rttStats, initialMaxDatagramSize, initialCwnd)
 		h.congestion = bbr
 		h.packetEvents = bbr
 		return
 	}
-	h.congestion = congestion.NewRenoSender(h.rttStats, initialMaxDatagramSize, h.prague && enableECN, h.qlogger)
+	h.congestion = congestion.NewRenoSender(h.rttStats, initialMaxDatagramSize, initialCwnd, h.prague && enableECN, h.qlogger)
 	h.packetEvents = nil
 }
 

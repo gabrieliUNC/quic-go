@@ -99,6 +99,12 @@ func populateConfig(config *Config) *Config {
 	if initialPacketSize > 0 && initialPacketSize < protocol.MinInitialPacketSize {
 		initialPacketSize = protocol.MinInitialPacketSize
 	}
+
+	initialCwnd := config.InitialCongestionWindow
+	if initialCwnd == 0 {
+		initialCwnd = 10
+	}
+
 	return &Config{
 		GetConfigForClient:               config.GetConfigForClient,
 		Versions:                         versions,
@@ -119,6 +125,7 @@ func populateConfig(config *Config) *Config {
 		DisablePathMTUDiscovery:          config.DisablePathMTUDiscovery,
 		EnableStreamResetPartialDelivery: config.EnableStreamResetPartialDelivery,
 		CongestionControl:                config.CongestionControl,
+		InitialCongestionWindow:          initialCwnd,
 		Allow0RTT:                        config.Allow0RTT,
 		Tracer:                           config.Tracer,
 	}
