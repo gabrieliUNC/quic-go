@@ -934,7 +934,7 @@ func (c *Conn) switchToNewPath(tr *Transport, now monotime.Time) {
 	c.connStateMutex.Unlock()
 	initialPacketSize := protocol.ByteCount(cmp.Or(c.config.InitialPacketSize, protocol.MinInitialPacketSize))
 	// The new path's socket might not support ECN, even if the old one did.
-	c.sentPacketHandler.MigratedPath(now, initialPacketSize, c.conn.capabilities().ECN)
+	c.sentPacketHandler.MigratedPath(now, initialPacketSize, protocol.ByteCount(c.config.InitialCongestionWindow)*c.config.initialPacketSize(), c.conn.capabilities().ECN)
 	c.maxPayloadSizeEstimate.Store(uint32(estimateMaxPayloadSize(initialPacketSize)))
 	c.mtuDiscoverer.Reset(initialPacketSize, c.maxMTU())
 	if !c.config.DisablePathMTUDiscovery && c.conn.capabilities().DF {
@@ -1329,7 +1329,7 @@ func (c *Conn) handleShortHeaderPacket(
 	}
 	c.framer.QueueNewToken(token)
 	initialPacketSize := protocol.ByteCount(cmp.Or(c.config.InitialPacketSize, protocol.MinInitialPacketSize))
-	c.sentPacketHandler.MigratedPath(p.rcvTime, initialPacketSize, c.conn.capabilities().ECN)
+	c.sentPacketHandler.MigratedPath(p.rcvTime, initialPacketSize, protocol.ByteCount(c.config.InitialCongestionWindow)*c.config.initialPacketSize(), c.conn.capabilities().ECN)
 	c.maxPayloadSizeEstimate.Store(uint32(estimateMaxPayloadSize(initialPacketSize)))
 	c.mtuDiscoverer.Reset(initialPacketSize, c.maxMTU())
 	if !c.config.DisablePathMTUDiscovery && c.conn.capabilities().DF {

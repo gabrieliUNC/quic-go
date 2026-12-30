@@ -120,7 +120,7 @@ func TestRenoSenderPacingRate(t *testing.T) {
 	now := monotime.Now()
 	rttStats := utils.NewRTTStats()
 	rttStats.UpdateRTT(rtt, 0)
-	sender := NewRenoSender(rttStats, maxDatagramSize, false, nil)
+	sender := NewRenoSender(rttStats, maxDatagramSize, initialCongestionWindow*maxDatagramSize, false, nil)
 
 	// Exhaust the burst allowance before checking the pacing rate.
 	for pn := protocol.PacketNumber(0); sender.HasPacingBudget(now); pn++ {
@@ -139,7 +139,7 @@ func TestRenoSenderPacingInitialPacketSize(t *testing.T) {
 	now := monotime.Now()
 	rttStats := utils.NewRTTStats()
 	rttStats.UpdateRTT(time.Second, 0)
-	sender := NewRenoSender(rttStats, size, false, nil)
+	sender := NewRenoSender(rttStats, size, initialCongestionWindow*size, false, nil)
 
 	for pn := protocol.PacketNumber(0); sender.HasPacingBudget(now); pn++ {
 		sender.OnPacketSent(now, pn, size, true)

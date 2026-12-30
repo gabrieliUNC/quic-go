@@ -142,7 +142,7 @@ func TestBBR3PrunesStaleRecords(t *testing.T) {
 func TestBBR3IgnoresECNCongestionEvent(t *testing.T) {
 	rs := &utils.RTTStats{}
 	mss := protocol.ByteCount(1252)
-	s := NewBBR3Sender(rs, mss)
+	s := NewBBR3Sender(rs, mss, 32*mss)
 	now := monotime.Time(1e9)
 
 	s.OnPacketSentWithInFlight(now, mss, 1, mss, true)
@@ -174,7 +174,7 @@ func TestBBR3IgnoresECNCongestionEvent(t *testing.T) {
 func TestBBR3SpuriousLossUndo(t *testing.T) {
 	rs := &utils.RTTStats{}
 	mss := protocol.ByteCount(1252)
-	s := NewBBR3Sender(rs, mss)
+	s := NewBBR3Sender(rs, mss, 32*mss)
 	now := monotime.Time(1e9)
 	rtt := 20 * time.Millisecond
 	rs.UpdateRTT(rtt, 0)

@@ -117,6 +117,7 @@ func testSentPacketHandlerSendAndAcknowledge(t *testing.T, encLevel protocol.Enc
 		false,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		nil,
@@ -179,6 +180,7 @@ func TestSentPacketHandlerAcknowledgeSkippedPacket(t *testing.T) {
 		false,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		nil,
@@ -223,6 +225,7 @@ func TestSentPacketHandlerRTTAckEliciting(t *testing.T) {
 		false,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		&eventRecorder,
@@ -302,7 +305,7 @@ func TestSentPacketHandlerRTTAckEliciting(t *testing.T) {
 	require.Zero(t, getBytesInFlight())
 
 	eventRecorder.Clear()
-	sph.MigratedPath(now, 1200, false)
+	sph.MigratedPath(now, 1200, 32*1200, false)
 	require.Equal(t,
 		[]qlogwriter.Event{qlog.MetricsUpdated{CongestionWindow: 32 * 1200}},
 		eventRecorder.Events(qlog.MetricsUpdated{}),
@@ -328,6 +331,7 @@ func TestSentPacketHandlerRTTAcrossPacketNumberSpaces(t *testing.T) {
 		false,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		nil,
@@ -369,6 +373,7 @@ func TestSentPacketHandlerCongestionAcrossPacketNumberSpaces(t *testing.T) {
 	var eventRecorder events.Recorder
 	sph := NewSentPacketHandler(
 		0, 1200, utils.NewRTTStats(), &utils.ConnectionStats{}, true, false, congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil, protocol.PerspectiveServer, &eventRecorder, utils.DefaultLogger,
 	)
 	var packets packetTracker
@@ -435,6 +440,7 @@ func testSentPacketHandlerRTTAckDelays(t *testing.T, encLevel protocol.Encryptio
 		false,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		nil,
@@ -527,6 +533,7 @@ func testSentPacketHandlerAmplificationLimitServer(t *testing.T, addressValidate
 		addressValidated,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveServer,
 		nil,
@@ -600,6 +607,7 @@ func testSentPacketHandlerAmplificationLimitClient(t *testing.T, dropHandshake b
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		&eventRecorder,
@@ -659,6 +667,7 @@ func TestSentPacketHandlerDelayBasedLossDetection(t *testing.T) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveServer,
 		&eventRecorder,
@@ -745,6 +754,7 @@ func TestSentPacketHandlerPacketBasedLossDetection(t *testing.T) {
 				true,
 				false,
 				congestion.AlgorithmNewReno,
+		32 * 1200,
 				nil,
 				protocol.PerspectiveServer,
 				nil,
@@ -804,7 +814,7 @@ func TestSentPacketHandlerPacketBasedLossDetection(t *testing.T) {
 
 			if encLevel == protocol.Encryption1RTT {
 				// Migration resets the threshold and ignores late ACKs of old losses.
-				sph.MigratedPath(now, 1200, false)
+				sph.MigratedPath(now, 1200, 32*1200, false)
 				packets.Reset()
 				_, err = sph.ReceivedAck(&wire.AckFrame{AckRanges: ackRanges(pns[1])}, protocol.Encryption1RTT, now)
 				require.NoError(t, err)
@@ -835,6 +845,7 @@ func TestSentPacketHandlerAdaptiveTimeThreshold(t *testing.T) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveServer,
 		&eventRecorder,
@@ -925,7 +936,7 @@ func TestSentPacketHandlerAdaptiveTimeThreshold(t *testing.T) {
 	for _, migrated := range []bool{false, true} {
 		if migrated {
 			eventRecorder.Clear()
-			sph.MigratedPath(now, 1200, false)
+			sph.MigratedPath(now, 1200, 32*1200, false)
 			parameters.InitialRTT = utils.DefaultInitialRTT
 			require.Equal(t, []qlogwriter.Event{parameters}, eventRecorder.Events(qlog.RecoveryParametersSet{}))
 		}
@@ -991,6 +1002,7 @@ func testSentPacketHandlerPTO(t *testing.T, encLevel protocol.EncryptionLevel, p
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveServer,
 		&eventRecorder,
@@ -1220,6 +1232,7 @@ func TestSentPacketHandlerPacketNumberSpacesPTO(t *testing.T) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveServer,
 		nil,
@@ -1323,6 +1336,7 @@ func TestSentPacketHandler0RTT(t *testing.T) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		&eventRecorder,
@@ -1387,6 +1401,7 @@ func TestSentPacketHandlerCongestion(t *testing.T) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveServer,
 		nil,
@@ -1491,6 +1506,7 @@ func testSentPacketHandlerRetry(t *testing.T, rtt, expectedRTT time.Duration) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		&eventRecorder,
@@ -1554,6 +1570,7 @@ func TestSentPacketHandlerRetryAfterPTO(t *testing.T) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		&eventRecorder,
@@ -1604,6 +1621,7 @@ func TestSentPacketHandlerECN(t *testing.T) {
 		true,
 		true,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		nil,
@@ -1726,11 +1744,11 @@ func TestSentPacketHandlerECN(t *testing.T) {
 
 	// ECN validation waits for 3 PTOs of the old path after the migration
 	ecnHandler.EXPECT().MigratedPath(now.Add(3 * rttStats.PTO(true)))
-	sph.MigratedPath(now, 1200, true)
+	sph.MigratedPath(now, 1200, 32*1200, true)
 
 	// ECN is not used on a path whose socket doesn't support it
 	ecnHandler.EXPECT().MigratedPath(gomock.Any())
-	sph.MigratedPath(now, 1200, false)
+	sph.MigratedPath(now, 1200, 32*1200, false)
 	require.Equal(t, protocol.ECNUnsupported, sph.ECNMode(true))
 	sph.SentPacket(now, sph.PopPacketNumber(protocol.PacketNumberSpaceAppData), protocol.InvalidPacketNumber, nil, nil, protocol.Encryption1RTT, protocol.ECNUnsupported, 100, false, false)
 }
@@ -1741,7 +1759,7 @@ func TestSentPacketHandlerPathProbeBeforeLossTime(t *testing.T) {
 	for range 20 { // reduce the mean deviation
 		rttStats.UpdateRTT(rtt, 0)
 	}
-	sph := NewSentPacketHandler(0, 1200, rttStats, &utils.ConnectionStats{}, true, false, congestion.AlgorithmNewReno, nil, protocol.PerspectiveClient, nil, utils.DefaultLogger)
+	sph := NewSentPacketHandler(0, 1200, rttStats, &utils.ConnectionStats{}, true, false, congestion.AlgorithmNewReno, 32*1200, nil, protocol.PerspectiveClient, nil, utils.DefaultLogger)
 	sph.DropPackets(protocol.EncryptionInitial, monotime.Now())
 	sph.DropPackets(protocol.EncryptionHandshake, monotime.Now())
 
@@ -1776,6 +1794,7 @@ func TestSentPacketHandlerPathProbe(t *testing.T) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		nil,
@@ -1839,7 +1858,7 @@ func TestSentPacketHandlerPathProbe(t *testing.T) {
 	require.NoError(t, err)
 
 	packets.Lost = packets.Lost[:0]
-	sph.MigratedPath(now, 1200, false)
+	sph.MigratedPath(now, 1200, 32*1200, false)
 	require.Zero(t, sph.(*sentPacketHandler).getBytesInFlight())
 	require.Equal(t, utils.DefaultInitialRTT, rttStats.SmoothedRTT())
 	require.Equal(t, []protocol.PacketNumber{pn1, pn2}, packets.Lost)
@@ -1862,6 +1881,7 @@ func TestSentPacketHandlerPathProbeAckAndLoss(t *testing.T) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		&eventRecorder,
@@ -1950,6 +1970,7 @@ func testSentPacketHandlerRandomized(t *testing.T, seed uint64) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		nil,
@@ -2000,7 +2021,7 @@ func testSentPacketHandlerRandomized(t *testing.T, seed uint64) {
 			now = now.Add(randDuration(0, 500*time.Millisecond))
 		}
 		if r.Int()%10 == 0 {
-			sph.MigratedPath(now, 1200, false)
+			sph.MigratedPath(now, 1200, 32*1200, false)
 			now = now.Add(randDuration(0, 500*time.Millisecond))
 		}
 	}
@@ -2022,6 +2043,7 @@ func TestSentPacketHandlerSpuriousLoss(t *testing.T) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		&eventRecorder,
@@ -2227,6 +2249,7 @@ func benchmarkSendAndAcknowledge(b *testing.B, ackEvery, inFlight int) {
 		true,
 		false,
 		congestion.AlgorithmNewReno,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		nil,
@@ -2283,6 +2306,7 @@ func TestSentPacketHandlerBBR3(t *testing.T) {
 		true,
 		false,
 		congestion.AlgorithmBBR3,
+		32 * 1200,
 		nil,
 		protocol.PerspectiveClient,
 		&eventRecorder,
@@ -2344,7 +2368,7 @@ func TestSentPacketHandlerBBR3(t *testing.T) {
 
 	// Path migration must keep BBRv3 enabled on the new congestion controller.
 	prevCongestion := h.congestion
-	sph.MigratedPath(now.Add(40*time.Millisecond), 1200, false)
+	sph.MigratedPath(now.Add(40*time.Millisecond), 1200, 32*1200, false)
 	require.NotSame(t, prevCongestion, h.congestion)
 	require.NotNil(t, h.packetEvents)
 }
